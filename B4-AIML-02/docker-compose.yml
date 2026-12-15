@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: churnshield-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-churnshield}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-churnshield}
+      POSTGRES_DB: ${POSTGRES_DB:-churnshield}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U churnshield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: churnshield-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://churnshield:churnshield@postgres:5432/churnshield
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    command: >
+      sh -c "python -m src.pipeline && uvicorn src.api.main:app --host 0.0.0.0 --port 8000"
+
+  dashboard:
+    build: .
+    container_name: churnshield-dashboard
+    depends_on:
+      - api
+    environment:
+      DATABASE_URL: postgresql+psycopg2://churnshield:churnshield@postgres:5432/churnshield
+      CHURNSHIELD_API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    command: >
+      streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+
+volumes:
+  pgdata:

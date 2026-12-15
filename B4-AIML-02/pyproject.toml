@@ -1,0 +1,9 @@
+[project]
+name = "churnshield"
+version = "1.0.0"
+description = "Telecom Retention Decisioning Platform with Uplift Modeling, PuLP Offer Optimization, and A/B Campaign Experimentation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

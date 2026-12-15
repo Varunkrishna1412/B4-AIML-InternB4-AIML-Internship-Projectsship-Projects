@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.env
+data/churnshield.db
+data/*.csv
+artifacts/*.joblib
+artifacts/*.json
+.DS_Store
